@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+  workflows-service:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        - APP_NAME=workflows-service
+    command: npm run start:dev -- workflows-service
+    environment:
+      - POSTGRES_HOST=workflows-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=workflows
+    volumes:
+      - ./libs:/usr/src/app/libs
+      - ./package.json:/usr/src/app/package.json
+      - ./tsconfig.json:/usr/src/app/tsconfig.json
+      # Note: This is usually not a good practice to mount the "node_modules" directory on the host to the container
+      # We are doing this for the sake of simplicity in this example       - ./node_modules:/usr/src/app/node_modules
+      # This instructs Docker Compose to mount the "workflows-service" directory on the host to the "/usr/src/app" directory on the container
+      # This allows us to make changes to the code on the host and have them reflected in the container without having to rebuild the image
+      - ./apps/workflows-service:/usr/src/app/apps/workflows-service
+    depends_on: # This instructs Docker Compose to start the "workflows-db" container before starting the "workflows-service" container
+      - workflows-db
+  workflows-db:
+    image: postgres:13.2-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=workflows
+  microservices:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        - APP_NAME=microservices
+    command: npm run start:dev -- microservices
+    ports:
+      - 3000:3000
+    environment:
+      - POSTGRES_HOST=microservices-db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=microservices
+    volumes:
+      - ./libs:/usr/src/app/libs
+      - ./package.json:/usr/src/app/package.json
+      - ./tsconfig.json:/usr/src/app/tsconfig.json
+      # Note: This is usually not a good practice to mount the "node_modules" directory on the host to the container
+      # We are doing this for the sake of simplicity in this example       - ./node_modules:/usr/src/app/node_modules
+      # This instructs Docker Compose to mount the "microservices" directory on the host to the "/usr/src/app" directory on the container
+      # This allows us to make changes to the code on the host and have them reflected in the container without having to rebuild the image
+      - ./apps/microservices:/usr/src/app/apps/microservices
+    depends_on: # This instructs Docker Compose to start the "microservices-db" container before starting the "microservices" container
+      - microservices-db
+      - workflows-service
+  microservices-db:
+    image: postgres:13.2-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=microservices
+
