@@ -1,6 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateWorkflowDto } from './dto/create-workflow.dto';
-import { UpdateWorkflowDto } from './dto/update-workflow.dto';
+import { CreateWorkflowDto, UpdateWorkflowDto } from '@app/workflows';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Workflow } from './entities/workflow.entity';
 import { Repository } from 'typeorm';
