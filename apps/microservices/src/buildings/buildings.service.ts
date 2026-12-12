@@ -7,8 +7,6 @@ import { Repository } from 'typeorm';
 import { WORKFLOWS_SERVICE } from '../constants';
 import { ClientProxy } from '@nestjs/microservices';
 import { lastValueFrom } from 'rxjs';
-import { CreateWorkflowDto } from '@app/workflows';
-import { response } from 'express';
 
 @Injectable()
 export class BuildingsService {
@@ -64,7 +62,7 @@ export class BuildingsService {
       this.workflowsService.send('workflows.create', {
         name: 'My workflow',
         buildingId,
-      } as CreateWorkflowDto),
+      }),
     );
 
     console.log({ newWorkflow });
